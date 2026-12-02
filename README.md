@@ -98,6 +98,28 @@ Invoke-RestMethod http://127.0.0.1:8765/healthz
 CuRe 단독은 `--mode cure`, 모의 서버는 `--mode mock`으로 실행합니다.
 이전 비교 실험은 `--mode cure-trufor`로 재현할 수 있습니다.
 
+### PROBE CuRe + STRIDE 가중합 검증
+
+생성 탐지에는 같은 PROBE CuRe 체크포인트를 사용합니다. 변조 탐지는
+`cure-stride` 모드에서 TGIF 백본과 STRIDE 가중합 헤드를 사용합니다.
+`--fused-weights`에는 공통 백본 파일 `open_clip_pytorch_model.bin`이 있는 폴더를,
+`--stride-tgif`에는 `tgif-epoch20.pth`를, `--stride-head`에는
+`training-weighted-mask.pt`를 지정합니다. 가중치는 실험 저장소에서 별도로
+준비하며 서버를 시작할 때 세 파일의 SHA-256을 검사합니다.
+
+```powershell
+$env:PYTHONPATH = 'src'
+python -m image_analysis --mode cure-stride --cure-root 'YOUR_CURE_ASSET_ROOT' --probe-cure-checkpoint 'YOUR_PROBE_CHECKPOINT' --fused-weights 'YOUR_CLIP_WEIGHTS_DIR' --stride-tgif 'YOUR_TGIF_CHECKPOINT' --stride-head 'YOUR_STRIDE_HEAD'
+```
+
+`/healthz`에서 `mode=CURE_STRIDE`와 `ready=true`를 확인합니다.
+변조 응답의 `modelName`은 `STRIDE`입니다. 점수가 0.9994966983795166 이상이면 변조 의심으로 판정합니다.
+ConsumerGenEdit의 BE 추출 검증 사진 400장에서 오탐률 20% 이하인 임계값 중 미탐이 가장 적은 값을 선택했습니다.
+위치 지도는 STRIDE가 출력한 32×32 점수를 입력 사진의 좌표계로 변환합니다.
+
+BE 추출 사진에서 측정한 두 모델의 미탐·오탐, 처리 시간과 GPU 메모리,
+BE 요청·조회 결과는 [이슈 #25 검증 기록](validation-results/issue-25-stride.md)에서 확인할 수 있습니다.
+
 ### PROBE 추가 학습 CuRe 실행
 
 생성 탐지에 PROBE 추가 학습본을 사용하려면 기존 CuRe 실행 명령에

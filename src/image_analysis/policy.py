@@ -7,7 +7,7 @@ import math
 from PIL import Image
 
 from image_analysis.adapters import GenerationOutput, ManipulationOutput, RawOutput
-from image_analysis.config import FUSED_THRESHOLD, Settings
+from image_analysis.config import FUSED_THRESHOLD, STRIDE_THRESHOLD, Settings
 from image_analysis.errors import ModelFailure
 from image_analysis.schemas import (
     Decision,
@@ -109,7 +109,7 @@ def make_success(
         if raw.imgsize != (size[1], size[0]):
             raise ModelFailure("MODEL_OUTPUT_INVALID")
         validate_map(raw.map, size)
-        if raw.conf is not None or model_name != "FUSED":
+        if raw.conf is not None or model_name not in ("FUSED", "STRIDE"):
             validate_map(raw.conf, size)
         value = raw.score
         raw_score = {"score": raw.score}
@@ -147,7 +147,12 @@ def make_success(
         result.limitations.append(
             "임시 파일럿 판정 기준이며 최종 서비스 성능이 확정된 것은 아닙니다."
         )
-    if kind == "manipulation" and model_name == "FUSED":
+    manipulation_threshold = (
+        {"FUSED": FUSED_THRESHOLD, "STRIDE": STRIDE_THRESHOLD}.get(model_name)
+        if kind == "manipulation"
+        else None
+    )
+    if manipulation_threshold is not None:
         hold = False
     if hold:
         result.decision = "INCONCLUSIVE"
@@ -160,8 +165,8 @@ def make_success(
             if settings.hold_enabled
             else value >= settings.generation_threshold
         )
-        if kind == "manipulation" and model_name == "FUSED":
-            high = value >= FUSED_THRESHOLD
+        if manipulation_threshold is not None:
+            high = value >= manipulation_threshold
         if kind == "generation":
             result.decision = (
                 "AI_GENERATED_SUSPECTED" if high else "NO_CLEAR_GENERATION_SIGNAL"

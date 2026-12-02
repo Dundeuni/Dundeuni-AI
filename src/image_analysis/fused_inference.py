@@ -112,7 +112,7 @@ class Checkpoint:
         delta = self.linear(F.gelu(tokens(hidden)), key + ".mlp.fc2")
         return grid(sequence + self.w[key + ".gamma_2"] * delta, side)
 
-    def forensic_map(self, x: Tensor) -> Tensor:
+    def stage_features(self, x: Tensor) -> list[Tensor]:
         features = []
         for stage, depth in enumerate((5, 8, 20, 7), start=1):
             stem = f"encoder.patch_embed{stage}"
@@ -134,6 +134,9 @@ class Checkpoint:
                 features.append(
                     grid(self.norm(tokens(x), f"encoder.norm{stage}", 1e-6), x.size(-1))
                 )
+        return features
+
+    def fuse_stages(self, features: list[Tensor]) -> Tensor:
         sides = features[0].size(-1)
         projected = [
             self.conv(x, f"lmu.conv_layer{i}") if i <= 4 else resize(x, sides)
@@ -178,8 +181,7 @@ class Checkpoint:
         k = self.norm(k, key + ".k_norm")
         return self.linear(attend(q, k, v, 8), key + ".out_proj")
 
-    def predict(self, image: Tensor, semantic: Tensor) -> tuple[Tensor, Tensor]:
-        forensic = self.forensic_map(image)
+    def joint_stream(self, forensic: Tensor, semantic: Tensor) -> tuple[Tensor, int]:
         forensic_tokens = self.pool(tokens(forensic), "svit_pooling")
         semantic_tokens = tokens(self.conv(semantic, "convnext_proj"))
         stream = torch.cat((forensic_tokens, semantic_tokens), dim=1)
@@ -187,9 +189,14 @@ class Checkpoint:
         stream = self.norm(stream + mixture, "post_moe_norm")
         attention = self.fused_attention(stream)
         stream = self.norm(stream + attention, "pre_pool_norm")
+        return stream, forensic_tokens.size(1)
+
+    def predict(self, image: Tensor, semantic: Tensor) -> tuple[Tensor, Tensor]:
+        forensic = self.fuse_stages(self.stage_features(image))
+        stream, forensic_count = self.joint_stream(forensic, semantic)
         pooled = self.pool(stream, "final_attn_pool")
         logits = self.linear(self.swiglu(pooled[:, 0], "head.0"), "head.1")
-        context = grid(stream[:, forensic_tokens.size(1) :], semantic.size(-1))
+        context = grid(stream[:, forensic_count:], semantic.size(-1))
         dense = torch.cat((forensic, resize(context, forensic.size(-1))), dim=1)
         for conv, norm in ((0, 1), (3, 4)):
             dense = self.conv(dense, f"joint_seg_decoder.{conv}")
@@ -201,15 +208,14 @@ class Checkpoint:
         return logits, resize(local, 512)
 
 
-class FusedEnsemble:
-    def __init__(self, directory: Path, device: str) -> None:
+class FrozenBackbone:
+    def __init__(self, clip_weights: Path, device: str) -> None:
         import timm  # type: ignore[import-not-found]
         from torchvision import transforms  # type: ignore[import-not-found]
 
         self.device = torch.device(device)
-        for name, expected in WEIGHTS.items():
-            if digest(directory / name) != expected:
-                raise ValueError(f"Unexpected FUSED artifact: {name}")
+        if digest(clip_weights) != WEIGHTS["open_clip_pytorch_model.bin"]:
+            raise ValueError("Unexpected FUSED semantic backbone")
 
         backbone = timm.create_model(
             "convnext_xxlarge.clip_laion2b_soup",
@@ -217,7 +223,7 @@ class FusedEnsemble:
             num_classes=0,
         )
         state = torch.load(
-            directory / "open_clip_pytorch_model.bin",
+            clip_weights,
             map_location="cpu",
             weights_only=True,
         )
@@ -232,16 +238,6 @@ class FusedEnsemble:
         )
         del state
         self.backbone = backbone.eval().to(self.device)
-        self.models = []
-        for name in tuple(WEIGHTS)[:2]:
-            payload = torch.load(
-                directory / name, map_location="cpu", weights_only=True
-            )
-            self.models.append(
-                Checkpoint(
-                    {k: v.to(self.device) for k, v in payload["state_dict"].items()}
-                )
-            )
         self.transform = transforms.Compose(
             [
                 transforms.Resize((512, 512)),
@@ -256,18 +252,39 @@ class FusedEnsemble:
             1, 3, 1, 1
         )
 
+    def inputs(
+        self, image: Image.Image, stats: dict[str, Tensor]
+    ) -> tuple[Tensor, Tensor]:
+        x = self.transform(image).unsqueeze(0).to(self.device)
+        clip_input = (
+            x * (self.std / stats["clip_std"])
+            + (self.mean - stats["clip_mean"]) / stats["clip_std"]
+        )
+        return x, self.backbone.forward_features(clip_input)
+
+
+class FusedEnsemble(FrozenBackbone):
+    def __init__(self, directory: Path, device: str) -> None:
+        super().__init__(directory / "open_clip_pytorch_model.bin", device)
+        self.models = []
+        for name in ("fused_opensdi.pth", "fused_sofake.pth"):
+            if digest(directory / name) != WEIGHTS[name]:
+                raise ValueError(f"Unexpected FUSED artifact: {name}")
+            payload = torch.load(
+                directory / name, map_location="cpu", weights_only=True
+            )
+            self.models.append(
+                Checkpoint(
+                    {k: v.to(self.device) for k, v in payload["state_dict"].items()}
+                )
+            )
+
     def predict(self, image: Image.Image) -> list[tuple[float, np.ndarray]]:
         with torch.inference_mode():
             return self._predict(image)
 
     def _predict(self, image: Image.Image) -> list[tuple[float, np.ndarray]]:
-        x = self.transform(image).unsqueeze(0).to(self.device)
-        stats = self.models[0].w
-        clip_input = (
-            x * (self.std / stats["clip_std"])
-            + (self.mean - stats["clip_mean"]) / stats["clip_std"]
-        )
-        semantic = self.backbone.forward_features(clip_input)
+        x, semantic = self.inputs(image, self.models[0].w)
         outputs = []
         for model in self.models:
             logits, mask = model.predict(x, semantic)
