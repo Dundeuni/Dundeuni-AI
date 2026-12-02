@@ -8,7 +8,7 @@ from pathlib import Path
 
 import uvicorn
 
-from image_analysis.adapters import ServiceAuthenticator
+from image_analysis.adapters import ModelAdapter, ServiceAuthenticator
 from image_analysis.app import create_app
 from image_analysis.config import Settings
 
@@ -18,12 +18,16 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--config", type=Path)
     parser.add_argument(
-        "--mode", choices=("cure", "cure-trufor", "cure-fused", "mock"), default="cure"
+        "--mode",
+        choices=("cure", "cure-trufor", "cure-fused", "cure-stride", "mock"),
+        default="cure",
     )
     parser.add_argument("--cure-root", type=Path)
     parser.add_argument("--probe-cure-checkpoint", type=Path)
     parser.add_argument("--trufor-root", type=Path)
     parser.add_argument("--fused-weights", type=Path)
+    parser.add_argument("--stride-tgif", type=Path)
+    parser.add_argument("--stride-head", type=Path)
     parser.add_argument(
         "--fe-compat", action="store_true", help="Enable local FE test gateway"
     )
@@ -77,7 +81,7 @@ def main() -> None:
             },
             authenticator=ServiceAuthenticator(token) if token else None,
         )
-    elif args.mode == "cure-fused":
+    elif args.mode in ("cure-fused", "cure-stride"):
         from image_analysis.cure import CureAdapter
         from image_analysis.fused_adapter import FusedAdapter
 
@@ -85,11 +89,15 @@ def main() -> None:
         cure_root = args.cure_root or os.environ.get("DUNDEUNI_CURE_ROOT")
         if not token or not cure_root or not args.fused_weights or args.fe_compat:
             parser.error(
-                "CuRe + FUSED requires the service token, CuRe root and FUSED weights"
+                "Set the service token, CuRe root and FUSED weights directory; "
+                "disable FE compatibility"
             )
+        stride = args.mode == "cure-stride"
+        if stride and not (args.stride_tgif and args.stride_head):
+            parser.error("cure-stride requires --stride-tgif and --stride-head")
         settings = replace(
             settings,
-            mode="CURE_FUSED",
+            mode="CURE_STRIDE" if stride else "CURE_FUSED",
             generation_only=False,
             hold_enabled=True,
             generation_hold_low=Settings().generation_hold_low,
@@ -106,13 +114,22 @@ def main() -> None:
                 generation_hold_low=0.5,
                 generation_hold_high=0.5,
             )
+        manipulation: ModelAdapter
+        if stride:
+            from image_analysis.stride_adapter import StrideAdapter
+
+            manipulation = StrideAdapter(
+                args.fused_weights, args.stride_tgif, args.stride_head
+            )
+        else:
+            manipulation = FusedAdapter(args.fused_weights)
         app = create_app(
             settings,
             adapters={
                 "generation": CureAdapter(
                     Path(cure_root), probe_checkpoint=args.probe_cure_checkpoint
                 ),
-                "manipulation": FusedAdapter(args.fused_weights),
+                "manipulation": manipulation,
             },
             authenticator=ServiceAuthenticator(token),
         )

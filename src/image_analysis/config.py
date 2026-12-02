@@ -7,6 +7,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 FUSED_THRESHOLD = 0.19978919508866966
+STRIDE_THRESHOLD = 0.9994966983795166
 
 
 @dataclass(frozen=True)
@@ -39,7 +40,13 @@ class Settings:
     probe_cure: bool = False
 
     def __post_init__(self) -> None:
-        if self.mode not in ("MOCK", "CURE", "CURE_TRUFOR", "CURE_FUSED"):
+        if self.mode not in (
+            "MOCK",
+            "CURE",
+            "CURE_TRUFOR",
+            "CURE_FUSED",
+            "CURE_STRIDE",
+        ):
             raise ValueError("invalid execution mode")
         if (
             type(self.hold_enabled) is not bool
