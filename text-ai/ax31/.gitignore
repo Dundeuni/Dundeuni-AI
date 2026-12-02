@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+runtime/
+*.log
+# Keep model weights local; the team repository manages them separately.
+*.safetensors

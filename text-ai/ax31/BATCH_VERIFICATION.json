@@ -1,0 +1,53 @@
+{
+  "created_at": "2026-12-02T08:40:49.871478+00:00",
+  "device": "cuda:0",
+  "base_revision": "9708f9c404ace91efd25c06fac2d73413616f4ef",
+  "adapter_sha256": "8320278bb95abb65a1366ac4ae81477342eba1344da94afef7790b0c5bd7b951",
+  "model_version": "ax-epoch31-8320278bb95a",
+  "policy_version": "ax31-context768-devfn-v1",
+  "training": false,
+  "OCR": false,
+  "BE_changed": false,
+  "outbound_url_lookup": false,
+  "independent_blind_test": false,
+  "panels": {
+    "test": {
+      "batch": {
+        "n": 5888,
+        "normal": 2738,
+        "risk": 3150,
+        "tn": 2659,
+        "fp": 79,
+        "fn": 9,
+        "tp": 3141,
+        "fpr": 0.02885317750182615,
+        "fnr": 0.002857142857142857,
+        "macro_f1": 0.984953516965567,
+        "risk_normal_pass": 9,
+        "service_hold_rate": null
+      },
+      "all_batch_predictions_equal": true,
+      "max_batch_margin_difference": 0.0,
+      "source_sha256": "6d3e0011b58b9eff1fa6e1b043f2ce1059f17f9f18a5951ec73e9a98593fcb3c"
+    },
+    "challenge": {
+      "batch": {
+        "n": 546,
+        "normal": 235,
+        "risk": 311,
+        "tn": 215,
+        "fp": 20,
+        "fn": 18,
+        "tp": 293,
+        "fpr": 0.0851063829787234,
+        "fnr": 0.05787781350482315,
+        "macro_f1": 0.9289529914529915,
+        "risk_normal_pass": 18,
+        "service_hold_rate": null
+      },
+      "all_batch_predictions_equal": true,
+      "max_batch_margin_difference": 0.0,
+      "source_sha256": "4e8b756c4096866c5435be033de2fbaacdedc871db03fdc16bf13677d2c124ac"
+    }
+  }
+}
