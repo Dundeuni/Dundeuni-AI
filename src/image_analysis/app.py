@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ipaddress
+import os
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
@@ -382,5 +383,10 @@ def create_app(
                 return transport_response(
                     request.scope, TransportError(500, "INTERNAL_ERROR"), config
                 )
+
+    if os.environ.get("DUNDEUNI_QA_TEXT_ROUTES") == "1":
+        from image_analysis.qa_text import register_text_analysis
+
+        register_text_analysis(app)
 
     return app
