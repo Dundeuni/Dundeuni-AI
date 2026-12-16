@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import ipaddress
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
 from typing import Any
 from uuid import uuid4
@@ -207,7 +208,21 @@ def create_app(
         }
     )
     service = AnalysisService(config, configured_adapters, clock)
-    app = FastAPI(title=config.mode + " image analysis", docs_url=None, redoc_url=None)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        try:
+            await service.start()
+            yield
+        finally:
+            await service.close()
+
+    app = FastAPI(
+        lifespan=lifespan,
+        title=config.mode + " image analysis",
+        docs_url=None,
+        redoc_url=None,
+    )
     app.state.service = service
     app.add_middleware(
         AdmissionMiddleware,
@@ -280,7 +295,18 @@ def create_app(
             "mode": config.mode,
             "contractVersion": "1.0",
             "selectedModels": list(configured_adapters),
-            "ready": all(adapter.ready for adapter in configured_adapters.values()),
+            "ready": all(adapter.ready for adapter in configured_adapters.values())
+            and (not service.resident or service.resident.available("CuRe")),
+            **(
+                {
+                    "residentModels": {
+                        name: service.resident.available(name)
+                        for name in service.resident.workers
+                    }
+                }
+                if service.resident
+                else {}
+            ),
             "compatibilityEndpoint": "/api/analysis (local test only)"
             if config.fe_compatibility
             else None,
