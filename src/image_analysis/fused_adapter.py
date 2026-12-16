@@ -10,8 +10,30 @@ from image_analysis.cure import digest
 from image_analysis.schemas import ModelKind
 
 
-class FusedAdapter:
+class CudaMapAdapter:
     kind: ModelKind = "manipulation"
+
+    def _predict(self, image: Image.Image) -> ManipulationOutput:
+        raise NotImplementedError
+
+    async def infer(self, image: Image.Image) -> ManipulationOutput:
+        worker = asyncio.create_task(asyncio.to_thread(self._predict, image))
+        try:
+            return await asyncio.shield(worker)
+        except asyncio.CancelledError:
+            try:
+                output = await worker
+            except Exception:
+                pass
+            else:
+                output.map.close()
+            raise
+
+    async def recover(self) -> bool:
+        return False
+
+
+class FusedAdapter(CudaMapAdapter):
     model_name = "FUSED"
 
     def __init__(self, weights: Path) -> None:
@@ -38,21 +60,3 @@ class FusedAdapter:
             conf=None,
             imgsize=(image.height, image.width),
         )
-
-    async def infer(self, image: Image.Image) -> ManipulationOutput:
-        worker = asyncio.create_task(asyncio.to_thread(self._predict, image))
-        try:
-            return await asyncio.shield(worker)
-        except asyncio.CancelledError:
-            # Keep ownership of the image and CUDA until the thread returns.
-            try:
-                output = await worker
-            except Exception:
-                pass
-            else:
-                output.map.close()
-            raise
-
-    async def recover(self) -> bool:
-        # Any failed CUDA request is quarantined until the local server restarts.
-        return False

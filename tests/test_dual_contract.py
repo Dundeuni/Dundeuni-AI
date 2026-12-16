@@ -4,6 +4,7 @@ import base64
 import io
 from dataclasses import replace
 
+import pytest
 from conftest import request_parts
 from PIL import Image
 from starlette.testclient import TestClient
@@ -11,7 +12,7 @@ from test_cure_contract import ControlledCuRe
 
 from image_analysis.adapters import ManipulationOutput, MockAdapter
 from image_analysis.app import ENDPOINT, create_app
-from image_analysis.config import FUSED_THRESHOLD
+from image_analysis.config import FUSED_THRESHOLD, STRIDE_THRESHOLD
 from image_analysis.trufor import dual_settings
 
 
@@ -69,8 +70,11 @@ def test_manipulation_only_retry_does_not_recreate_generation(headers):
     assert body["manipulation"]["localization"] is not None
 
 
-def test_fused_uses_existing_request_and_its_own_decision_boundary(headers):
-    class ControlledFused(MockAdapter):
+@pytest.mark.parametrize(
+    ("name", "threshold"), [("FUSED", FUSED_THRESHOLD), ("STRIDE", STRIDE_THRESHOLD)]
+)
+def test_map_detector_uses_its_own_decision_boundary(headers, name, threshold):
+    class ControlledDetector(MockAdapter):
         async def infer(self, image):
             return ManipulationOutput(
                 score=self.value,
@@ -80,20 +84,20 @@ def test_fused_uses_existing_request_and_its_own_decision_boundary(headers):
             )
 
     for score, expected in (
-        (FUSED_THRESHOLD - 1e-8, "NO_CLEAR_MANIPULATION_SIGNAL"),
-        (FUSED_THRESHOLD, "MANIPULATION_SUSPECTED"),
+        (threshold - 1e-8, "NO_CLEAR_MANIPULATION_SIGNAL"),
+        (threshold, "MANIPULATION_SUSPECTED"),
     ):
-        fused = ControlledFused("manipulation", value=score)
-        fused.model_name = "FUSED"
-        settings = replace(dual_settings(), mode="CURE_FUSED")
+        detector = ControlledDetector("manipulation", value=score)
+        detector.model_name = name
+        settings = replace(dual_settings(), mode=f"CURE_{name}")
         app = create_app(
             settings,
-            {"generation": ControlledCuRe(), "manipulation": fused},
+            {"generation": ControlledCuRe(), "manipulation": detector},
         )
         with TestClient(app, client=("127.0.0.1", 50000)) as client:
             response = client.post(ENDPOINT, files=request_parts(), headers=headers)
         assert response.status_code == 200
         result = response.json()["manipulation"]
-        assert result["modelName"] == "FUSED"
+        assert result["modelName"] == name
         assert result["decision"] == expected
         assert result["localization"]["coordinateSpace"] == "ANALYSIS_IMAGE"
