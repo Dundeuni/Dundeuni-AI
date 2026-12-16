@@ -11,7 +11,61 @@ from image_analysis.app import ENDPOINT, create_app
 from image_analysis.config import Settings
 from image_analysis.cure import CureAdapter
 from image_analysis.recheck import VERSIONS, LocalScorer
-from image_analysis.resident import Worker
+from image_analysis.resident import Resident, Worker
+
+
+@pytest.mark.parametrize("shutdown", [False, True])
+def test_f203_recovery_after_timeout(monkeypatch, tmp_path, shutdown):
+    async def run():
+        resident = Resident(LocalScorer(None, tmp_path), object.__new__(CureAdapter))
+        old = Worker("F203")
+        resident.workers["F203"] = old
+        old.process = await asyncio.create_subprocess_exec(
+            sys.executable,
+            "-c",
+            "import time; time.sleep(30)",
+            stdin=asyncio.subprocess.PIPE,
+            stdout=asyncio.subprocess.PIPE,
+        )
+        warming = asyncio.Event()
+        ready = asyncio.Event()
+        replacements = []
+
+        async def start(worker, *args):
+            replacements.append(worker)
+            worker.process = await asyncio.create_subprocess_exec(
+                sys.executable,
+                "-c",
+                "import json,sys; h=json.loads(input()); "
+                "print(json.dumps([h[0],0.8]),flush=True); sys.stdin.read()",
+                stdin=asyncio.subprocess.PIPE,
+                stdout=asyncio.subprocess.PIPE,
+            )
+            worker.warm_ms = 1000
+            warming.set()
+            await ready.wait()
+
+        monkeypatch.setattr(Worker, "start", start)
+        resident._monitor = asyncio.create_task(resident._watch_f203(tmp_path))
+        try:
+            with Image.new("RGB", (1, 1)) as image:
+                with pytest.raises(asyncio.TimeoutError):
+                    await asyncio.wait_for(resident("F203", image), 0.1)
+                await asyncio.wait_for(warming.wait(), 8)
+                assert not resident.available("F203")
+                if not shutdown:
+                    ready.set()
+                    await asyncio.sleep(0)
+                    assert resident.available("F203")
+                    assert resident.minimum_f203_ms == 1250
+                    assert await resident("F203", image) == 0.8
+        finally:
+            await resident.close()
+        assert len(replacements) == 1
+        assert replacements[0].process is None
+        assert resident._monitor is None
+
+    asyncio.run(run())
 
 
 def test_lifetime_and_warm_admission(monkeypatch, tmp_path):
