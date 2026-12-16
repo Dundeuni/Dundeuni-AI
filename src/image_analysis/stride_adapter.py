@@ -34,10 +34,43 @@ class StrideAdapter(CudaMapAdapter):
             torch.load(head, map_location="cuda", weights_only=True)["model"]
         )
         self.model_version = f"STRIDE-weighted-{HEAD_SHA[:12]}-{TGIF_SHA[:12]}-v1"
+        self.parked = False
         self.ready = True
+
+    def gpu_bytes(self) -> int:
+        return int(torch.cuda.get_device_properties(0).total_memory)
+
+    def park_backbone(self) -> None:
+        # Keep weights in RAM until the next primary, without reopening files.
+        # The final ConvNeXt stage accounts for about 1 GB. Keep earlier
+        # stages on the GPU to avoid transferring the entire 3.37 GB twice.
+        self.backbone.backbone.stages[-1].cpu()
+        self.parked = True
+        torch.cuda.empty_cache()
+
+    def release_cache(self) -> None:
+        torch.cuda.empty_cache()
+
+    async def warmup(self) -> None:
+        # STRIDE reads semantic features from FrozenBackbone. The TGIF file
+        # also contains a full unused convnext.* copy (not convnext_proj).
+        self.core.w = {
+            key: value
+            for key, value in self.core.w.items()
+            if not key.startswith("convnext.")
+        }
+        # Release load-time CUDA buffers before starting the other GPU workers.
+        torch.cuda.empty_cache()
+        with Image.new("RGB", (512, 512)) as sample:
+            result = await self.infer(sample)
+            result.map.close()
+        torch.cuda.empty_cache()
 
     @torch.inference_mode()
     def _predict(self, image: Image.Image) -> ManipulationOutput:
+        if self.parked:
+            self.backbone.backbone.stages[-1].to(self.backbone.device)
+            self.parked = False
         with torch.autocast("cuda", dtype=torch.float16):
             x, semantic = self.backbone.inputs(image, self.core.w)
             stages = self.core.stage_features(x)
