@@ -1,0 +1,642 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "A.X31 문자 사기 위험 분석 API",
+    "description": "text-risk-1.0 JSON 호환. 원문 텍스트 입력 전용 수업 연구 구성입니다.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/text-analyses": {
+      "post": {
+        "summary": "Analyze Text",
+        "operationId": "analyze_text_internal_v1_text_analyses_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TextInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TextRiskResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Quality": {
+        "properties": {
+          "needsReview": {
+            "type": "boolean",
+            "title": "Needsreview"
+          },
+          "reasonCodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasoncodes"
+          },
+          "ocrUsed": {
+            "type": "boolean",
+            "title": "Ocrused"
+          },
+          "poorOcrConfidence": {
+            "type": "boolean",
+            "title": "Poorocrconfidence"
+          },
+          "layoutUncertain": {
+            "type": "boolean",
+            "title": "Layoutuncertain"
+          },
+          "contextDisagreement": {
+            "type": "boolean",
+            "title": "Contextdisagreement"
+          }
+        },
+        "type": "object",
+        "required": [
+          "needsReview",
+          "reasonCodes",
+          "ocrUsed",
+          "poorOcrConfidence",
+          "layoutUncertain",
+          "contextDisagreement"
+        ],
+        "title": "Quality"
+      },
+      "TextInput": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "analysisId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analysisid"
+          },
+          "elementId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elementid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "TextInput"
+      },
+      "TextRiskResponse": {
+        "properties": {
+          "contractVersion": {
+            "type": "string",
+            "const": "text-risk-1.0",
+            "title": "Contractversion",
+            "default": "text-risk-1.0"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid4",
+            "title": "Requestid"
+          },
+          "analysisId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analysisid"
+          },
+          "elementId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elementid"
+          },
+          "sourceType": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "IMAGE",
+              "SCREEN_CROP"
+            ],
+            "title": "Sourcetype"
+          },
+          "status": {
+            "type": "string",
+            "const": "COMPLETED",
+            "title": "Status",
+            "default": "COMPLETED"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "phishing",
+              "defer"
+            ],
+            "title": "Decision"
+          },
+          "textDecision": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "phishing",
+              "defer"
+            ],
+            "title": "Textdecision"
+          },
+          "decisionSource": {
+            "type": "string",
+            "enum": [
+              "TEXT_CLASSIFIER",
+              "KNOWN_MALICIOUS_URL"
+            ],
+            "title": "Decisionsource"
+          },
+          "urlReputation": {
+            "$ref": "#/components/schemas/UrlReputation"
+          },
+          "urlAdvisory": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UrlAdvisory"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "riskScore": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Riskscore"
+          },
+          "scoreScale": {
+            "type": "string",
+            "const": "0..1",
+            "title": "Scorescale"
+          },
+          "scoreMeaning": {
+            "type": "string",
+            "const": "UNCALIBRATED_CLASSIFIER_SCORE",
+            "title": "Scoremeaning"
+          },
+          "modelName": {
+            "type": "string",
+            "title": "Modelname"
+          },
+          "modelVersion": {
+            "type": "string",
+            "title": "Modelversion"
+          },
+          "policyVersion": {
+            "type": "string",
+            "title": "Policyversion"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Quality"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          },
+          "processingMs": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Processingms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requestId",
+          "analysisId",
+          "elementId",
+          "sourceType",
+          "decision",
+          "textDecision",
+          "decisionSource",
+          "urlReputation",
+          "riskScore",
+          "scoreScale",
+          "scoreMeaning",
+          "modelName",
+          "modelVersion",
+          "policyVersion",
+          "text",
+          "quality",
+          "evidence",
+          "limitations",
+          "processingMs"
+        ],
+        "title": "TextRiskResponse"
+      },
+      "UrlAdvisory": {
+        "properties": {
+          "policyVersion": {
+            "type": "string",
+            "const": "url-advisory-local-v1",
+            "title": "Policyversion"
+          },
+          "scope": {
+            "type": "string",
+            "const": "ANALYZED_TEXT",
+            "title": "Scope"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "no_links",
+              "unverified",
+              "address_hidden",
+              "no_known_match",
+              "check_unavailable",
+              "known_malicious"
+            ],
+            "title": "Status"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "none",
+              "caution",
+              "danger"
+            ],
+            "title": "Severity"
+          },
+          "linkCandidateCount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Linkcandidatecount"
+          },
+          "hiddenAddressCount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Hiddenaddresscount"
+          },
+          "targetVisited": {
+            "type": "boolean",
+            "const": false,
+            "title": "Targetvisited"
+          },
+          "classifierDecisionChanged": {
+            "type": "boolean",
+            "const": false,
+            "title": "Classifierdecisionchanged"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "policyVersion",
+          "scope",
+          "status",
+          "severity",
+          "linkCandidateCount",
+          "hiddenAddressCount",
+          "targetVisited",
+          "classifierDecisionChanged",
+          "message"
+        ],
+        "title": "UrlAdvisory",
+        "description": "Local caution information; not a classifier prediction or safety certificate."
+      },
+      "UrlLookupItem": {
+        "properties": {
+          "originalUrl": {
+            "type": "string",
+            "title": "Originalurl"
+          },
+          "lookupUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lookupurl"
+          },
+          "schemeInferred": {
+            "type": "boolean",
+            "title": "Schemeinferred"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "malicious",
+              "not_found",
+              "unavailable",
+              "disabled",
+              "skipped"
+            ],
+            "title": "Status"
+          },
+          "reasonCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reasoncode"
+          },
+          "threatTypes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "MALWARE",
+                "SOCIAL_ENGINEERING",
+                "UNWANTED_SOFTWARE"
+              ]
+            },
+            "type": "array",
+            "title": "Threattypes"
+          },
+          "cacheHit": {
+            "type": "boolean",
+            "title": "Cachehit"
+          },
+          "lookupCheckedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lookupcheckedat"
+          },
+          "providerExpireTime": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Providerexpiretime"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "originalUrl",
+          "lookupUrl",
+          "schemeInferred",
+          "status",
+          "reasonCode",
+          "threatTypes",
+          "cacheHit"
+        ],
+        "title": "UrlLookupItem"
+      },
+      "UrlReputation": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "GOOGLE_WEB_RISK_LOOKUP",
+            "title": "Provider"
+          },
+          "policyVersion": {
+            "type": "string",
+            "const": "url-reputation-lookup-v1",
+            "title": "Policyversion"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "no_urls",
+              "disabled",
+              "malicious",
+              "not_found",
+              "incomplete"
+            ],
+            "title": "Status"
+          },
+          "checkedAt": {
+            "type": "string",
+            "title": "Checkedat"
+          },
+          "urlCount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Urlcount"
+          },
+          "submittedCount": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Submittedcount"
+          },
+          "targetVisited": {
+            "type": "boolean",
+            "const": false,
+            "title": "Targetvisited"
+          },
+          "notFoundMeaning": {
+            "type": "string",
+            "const": "NO_KNOWN_THREAT_MATCH_NOT_A_SAFETY_GUARANTEE",
+            "title": "Notfoundmeaning"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/UrlLookupItem"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "provider",
+          "policyVersion",
+          "enabled",
+          "status",
+          "checkedAt",
+          "urlCount",
+          "submittedCount",
+          "targetVisited",
+          "notFoundMeaning",
+          "results"
+        ],
+        "title": "UrlReputation"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

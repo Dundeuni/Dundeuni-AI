@@ -1,0 +1,19 @@
+{
+  "model_name": "skt/A.X-Encoder-base",
+  "model_version": "ax-epoch31-8320278bb95a",
+  "policy_version": "ax31-context768-devfn-v1",
+  "base_revision": "9708f9c404ace91efd25c06fac2d73413616f4ef",
+  "adapter_sha256": "8320278bb95abb65a1366ac4ae81477342eba1344da94afef7790b0c5bd7b951",
+  "short_limit": 384,
+  "input_limit": 768,
+  "overlap": 96,
+  "aggregation": "coverage_margin_mean",
+  "warning_margin_boundary": -4.15625,
+  "threshold_comparison": "strict_greater_than",
+  "score_is_calibrated_probability": false,
+  "max_text_chars": 4000,
+  "max_windows": 32,
+  "cpu_threads": 4,
+  "usage_scope": "course_noncommercial_research_permission_recorded",
+  "independent_blind_test": false
+}
