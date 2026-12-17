@@ -1,0 +1,12 @@
+{
+  "generation": {
+    "head_path": "models/supervised_generation_c21f06af8b3bc5e0/head.json",
+    "head_sha256": "c21f06af8b3bc5e0c699e4e7a4831a3b88944a8760a4f725b7d4a6dcacdec406",
+    "threshold": 0.39579273623973493
+  },
+  "manipulation": {
+    "head_path": "models/supervised_manipulation_f203a8ba7fb3b64f/head.json",
+    "head_sha256": "f203a8ba7fb3b64f35b941aa9479fcba2cf2a780af09c6870a9a8f535076d160",
+    "threshold": 0.42075117003908047
+  }
+}
