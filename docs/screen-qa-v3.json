@@ -1,0 +1,45 @@
+{
+  "schema": "recheck-v1",
+  "IMAGE": {
+    "scope": "local-evaluation",
+    "models": {
+      "C21": {
+        "version": "c21f06af8b3bc5e0",
+        "validationId": "local-20261216-IMAGE",
+        "threshold": 0.3486612502326957
+      },
+      "TruFor": {
+        "version": "TruFor-ph3-244f7a046f6ec569ca7f",
+        "validationId": "local-20261216-IMAGE",
+        "threshold": 0.754942536354065
+      },
+      "F203": {
+        "version": "f203a8ba7fb3b64f",
+        "validationId": "local-20261216-IMAGE",
+        "threshold": 0.7955088638577664,
+        "warmBudgetMs": 5500
+      }
+    }
+  },
+  "SCREEN_CROP": {
+    "scope": "local-evaluation",
+    "models": {
+      "C21": {
+        "version": "c21f06af8b3bc5e0",
+        "validationId": "local-20261216-SCREEN_CROP",
+        "threshold": 0.31
+      },
+      "TruFor": {
+        "version": "TruFor-ph3-244f7a046f6ec569ca7f",
+        "validationId": "local-20261216-SCREEN_CROP",
+        "threshold": 0.75
+      },
+      "F203": {
+        "version": "f203a8ba7fb3b64f",
+        "validationId": "local-20261216-SCREEN_CROP",
+        "warmBudgetMs": 5500,
+        "threshold": 0.83
+      }
+    }
+  }
+}
