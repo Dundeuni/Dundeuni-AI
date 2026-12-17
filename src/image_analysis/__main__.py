@@ -172,7 +172,7 @@ def main() -> None:
         port=args.port,
         workers=1,
         access_log=False,
-        log_level="warning",
+        log_level="info" if os.getenv("DUNDEUNI_QA_TIMING") == "1" else "warning",
         proxy_headers=False,
     )
 

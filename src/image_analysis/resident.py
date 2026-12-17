@@ -157,7 +157,7 @@ class Resident:
                     if not self.local.root:
                         raise ValueError("Missing TruFor")
                     adapter = TruForAdapter(self.local.root)
-                    if adapter.model_version != VERSIONS[name]:
+                    if not adapter.matches_recheck(VERSIONS[name]):
                         raise ValueError("Unexpected TruFor")
                     await worker.start(adapter.python, adapter.root)
                 else:

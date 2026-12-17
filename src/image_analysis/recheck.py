@@ -86,7 +86,7 @@ class LocalScorer:
                 raise RuntimeError("Missing TruFor runtime")
             if self.trufor is None:
                 self.trufor = await asyncio.to_thread(TruForAdapter, self.root)
-            if self.trufor.model_version != VERSIONS[name]:
+            if not self.trufor.matches_recheck(VERSIONS[name]):
                 raise RuntimeError("Unrecognized TruFor runtime")
             result = await self.trufor.infer(image)
             try:
