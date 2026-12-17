@@ -64,6 +64,13 @@ class RecheckedEnvelope(Envelope):
     recheck: Recheck
 
 
+def recheck_python(root: Path) -> Path:
+    override = os.getenv("DUNDEUNI_RECHECK_PYTHON")
+    if override:
+        return Path(override).absolute()
+    return root / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+
+
 class LocalScorer:
     # Cold lab process took 40.09 s on this host, before response delivery.
     minimum_f203_ms = 41000
@@ -103,7 +110,7 @@ class LocalScorer:
             )
             env.pop("DUNDEUNI_AI_SERVICE_TOKEN", None)
             process = await asyncio.create_subprocess_exec(
-                str(self.lab / ".venv/Scripts/python.exe"),
+                str(recheck_python(self.lab)),
                 "-I",
                 "-B",
                 str(Path(__file__).with_name("recheck_worker.py")),
@@ -177,7 +184,9 @@ class Cascade:
                 # Invalid optional policy cannot disable primary detection.
                 pass
         root = os.getenv("DUNDEUNI_TRUFOR_ROOT")
-        lab = os.getenv("DUNDEUNI_FORENSICS_LAB")
+        lab = os.getenv("DUNDEUNI_RECHECK_ASSETS") or os.getenv(
+            "DUNDEUNI_FORENSICS_LAB"
+        )
         cascade = cls(
             LocalScorer(Path(root) if root else None, Path(lab) if lab else None),
             profiles,

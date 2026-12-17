@@ -1,2 +1,4 @@
 # Preserve the exact bytes hashed by AI and BE for recheck-v1.
 /docs/image-recheck-evaluation.json -text whitespace=cr-at-eol
+/recheck_runtime/*.py text eol=lf
+/recheck_runtime/*.json text eol=lf
