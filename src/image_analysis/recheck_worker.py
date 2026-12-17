@@ -1,8 +1,9 @@
-"""Isolated local-only scoring with the lab's frozen classifiers."""
+"""Isolated scoring with repository or legacy lab classifiers."""
 
 import hashlib
 import importlib
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -13,7 +14,34 @@ def verify(path: Path, expected: str) -> None:
         raise ValueError("Unrecognized recheck artifact")
 
 
+BUNDLED = Path(__file__).resolve().parents[2] / "recheck_runtime"
+MANIFEST_SHA256 = "6b2580589695eced11d6b38b35729284a4ba516d9c3055f36bf3cd1c0d703978"
+
+
+def load_bundled(root: Path, name: str, device: str) -> Any:
+    kind, module, cls = {
+        "C21": ("generation", "learned_generation", "LearnedGenerationDetector"),
+        "F203": ("manipulation", "context_partial", "ContextPartialDetector"),
+    }[name]
+    manifest = BUNDLED / "sha256.json"
+    verify(manifest, MANIFEST_SHA256)
+    for filename, digest in json.loads(manifest.read_bytes()).items():
+        verify(BUNDLED / filename, digest)
+    entry = json.loads((BUNDLED / "models.json").read_bytes())[kind]
+    head = root / entry["head_path"]
+    verify(head, entry["head_sha256"])
+    sys.path.insert(0, str(BUNDLED.parent))
+    detector_type = getattr(importlib.import_module(f"recheck_runtime.{module}"), cls)
+    detector = detector_type(device, head, entry["head_sha256"], root)
+    if detector.threshold != entry["threshold"]:
+        raise ValueError("Threshold binding mismatch")
+    return detector
+
+
 def load_detector(root: Path, name: str, device: str) -> Any:
+    if os.getenv("DUNDEUNI_RECHECK_ASSETS"):
+        return load_bundled(root.resolve(), name, device)
+
     release = root / "models/supervised_release.json"
     verify(release, "80de378cd35f72c7c700fed7f20d9230afa4f597fe92d23bd01710df266f869f")
     manifest = json.loads(release.read_bytes())

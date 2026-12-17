@@ -14,7 +14,7 @@ from uuid import uuid4
 from PIL import Image
 
 from image_analysis.cure import CureAdapter
-from image_analysis.recheck import VERSIONS, LocalScorer
+from image_analysis.recheck import VERSIONS, LocalScorer, recheck_python
 from image_analysis.trufor import TruForAdapter
 
 
@@ -163,7 +163,7 @@ class Resident:
                 else:
                     if not lab:
                         raise ValueError("Missing lab")
-                    await worker.start(lab / ".venv/Scripts/python.exe", lab)
+                    await worker.start(recheck_python(lab), lab)
                 if name == "F203":
                     self.minimum_f203_ms = math.ceil(worker.warm_ms * 1.15) + 100
                     if worker.process and lab:
@@ -190,7 +190,7 @@ class Resident:
                 await asyncio.sleep(delay)
                 candidate = Worker("F203")
                 try:
-                    await candidate.start(lab / ".venv/Scripts/python.exe", lab)
+                    await candidate.start(recheck_python(lab), lab)
                     if (
                         not candidate.process
                         or candidate.process.returncode is not None
