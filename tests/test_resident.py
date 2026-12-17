@@ -84,6 +84,9 @@ def test_lifetime_and_warm_admission(monkeypatch, tmp_path):
         model_version = VERSIONS["TruFor"]
         python = tmp_path
 
+        def matches_recheck(self, expected):
+            return self.model_version == expected
+
         def __init__(self, root):
             self.root = root
 

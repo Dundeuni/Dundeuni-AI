@@ -28,6 +28,10 @@ EXPECTED_WEIGHTS = {
 }
 
 
+def worker_python(environment: Path) -> Path:
+    return environment / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+
+
 def resolve_cure_root(root: Path | None = None) -> Path:
     """Prefer an explicit asset root, otherwise require the environment setting."""
     value = root if root is not None else os.environ.get("DUNDEUNI_CURE_ROOT")
@@ -77,7 +81,8 @@ class CureAdapter:
         probe_checkpoint: Path | None = None,
     ) -> None:
         self.root = resolve_cure_root(root)
-        self.python = self.root / ".venv/cure/Scripts/python.exe"
+        environment = self.root / ".venv/cure"
+        self.python = worker_python(environment)
         self.worker = Path(__file__).with_name("cure_worker.py")
         self.process: asyncio.subprocess.Process | None = None
         self.reference = reference
@@ -99,7 +104,9 @@ class CureAdapter:
             sources[str(source.relative_to(self.root))] = digest(source)
         sources["api_worker"] = digest(self.worker)
         # Bind critical metadata from the existing isolated environment.
-        metadata_root = self.root / ".venv/cure/Lib/site-packages"
+        metadata_pattern = (
+            "Lib/site-packages" if os.name == "nt" else "lib/python*/site-packages"
+        )
         packages = (
             "torch",
             "torchvision",
@@ -110,7 +117,7 @@ class CureAdapter:
         )
         for package in packages:
             for metadata in sorted(
-                metadata_root.glob(package + "-*.dist-info/METADATA")
+                environment.glob(f"{metadata_pattern}/{package}-*.dist-info/METADATA")
             ):
                 sources["environment/" + metadata.parent.name] = digest(metadata)
         sources["environment/python"] = digest(self.root / ".venv/cure/pyvenv.cfg")

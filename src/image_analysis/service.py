@@ -177,6 +177,13 @@ class AnalysisService:
                 self.settings.response_reserve_seconds
             ):
                 raise ModelFailure("REQUEST_DEADLINE_EXCEEDED")
+            if os.getenv("DUNDEUNI_QA_TIMING") == "1":
+                logging.getLogger("uvicorn.error").info(
+                    "Primary request=%s model=%s elapsed_ms=%d",
+                    request_id,
+                    adapter.model_name,
+                    round((time.monotonic() - started) * 1000),
+                )
             return result
         except asyncio.TimeoutError:
             code = (

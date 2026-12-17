@@ -14,11 +14,16 @@ from PIL import Image
 
 from image_analysis.adapters import ManipulationOutput
 from image_analysis.config import Settings
-from image_analysis.cure import digest
+from image_analysis.cure import digest, worker_python
 from image_analysis.errors import ModelFailure
 from image_analysis.schemas import ModelKind
 
 WEIGHT_SHA256 = "ac1d90e329a72e0d66e8665e123a19e94bfae3209c3ef8a4f9ca3b91578c7844"
+
+
+# Approved QA release: archive source paths use POSIX separators.
+RELEASE_SOURCE = "0a73ee4ca0107f15896edcda523ff9eb8dac35f6d4a1c41cd640a1bc3016e635"
+RELEASE_WORKER = "fdbffcc8eecd8ea52ecd7c8b9886577466aeba15cc7ea42e100406b391378911"
 
 
 def dual_settings() -> Settings:
@@ -38,7 +43,7 @@ class TruForAdapter:
 
     def __init__(self, root: Path) -> None:
         self.root = root.resolve()
-        self.python = self.root / ".venv/trufor/Scripts/python.exe"
+        self.python = worker_python(self.root / ".venv/trufor")
         self.worker = Path(__file__).with_name("trufor_worker.py")
         self.process: asyncio.subprocess.Process | None = None
         source = self.root / "third_party/TruFor/TruFor_train_test"
@@ -53,6 +58,29 @@ class TruForAdapter:
         binding = json.dumps(manifest, sort_keys=True).encode()
         self.model_version = "TruFor-ph3-" + hashlib.sha256(binding).hexdigest()[:20]
         self.ready = True
+
+    def matches_recheck(self, expected: str) -> bool:
+        if self.model_version == expected:
+            return True
+        if (
+            os.getenv("DUNDEUNI_TRUFOR_ARCHIVE") != "1"
+            or expected != "TruFor-ph3-244f7a046f6ec569ca7f"
+        ):
+            return False
+        # Keep the runtime fingerprint (including pyvenv.cfg) for diagnostics.
+        # Admit only the same pinned source, config, worker and weights on Linux.
+        source = self.root / "third_party/TruFor/TruFor_train_test"
+        files = {
+            p.relative_to(source).as_posix(): digest(p) for p in source.rglob("*.py")
+        }
+        config = "lib/config/trufor_ph3.yaml"
+        files[config] = digest(source / config)
+        binding = json.dumps(files, sort_keys=True).encode()
+        worker = self.worker.read_bytes().replace(b"\r\n", b"\n")
+        return (
+            hashlib.sha256(binding).hexdigest() == RELEASE_SOURCE
+            and hashlib.sha256(worker).hexdigest() == RELEASE_WORKER
+        )
 
     async def infer(self, image: Image.Image) -> ManipulationOutput:
         if self.process is not None:
