@@ -1,0 +1,9 @@
+# Install torch separately using the CPU/CUDA instructions in README.md.
+-c requirements-constraints.txt
+transformers==4.57.3
+safetensors==0.8.0
+huggingface-hub==0.36.2
+fastapi==0.143.2
+starlette==1.8.0
+pydantic==2.14.1
+uvicorn==0.54.0

@@ -1,0 +1,19 @@
+# Versions observed in the verified Python 3.12 environment.
+tokenizers==0.22.2
+numpy==2.5.4
+regex==2026.9.29
+anyio==4.15.1
+pydantic-core==2.50.1
+h11==0.16.0
+click==8.5.0
+typing-extensions==4.16.0
+sympy==1.14.0
+networkx==3.7
+Jinja2==3.1.6
+fsspec==2026.9.0
+requests==2.34.2
+urllib3==2.8.0
+packaging==26.3
+PyYAML==6.0.2
+filelock==4.1.1
+tqdm==4.70.1

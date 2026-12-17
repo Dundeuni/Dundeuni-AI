@@ -1,0 +1,43 @@
+{
+  "base_model": "skt/A.X-Encoder-base",
+  "base_revision": "9708f9c404ace91efd25c06fac2d73413616f4ef",
+  "base_files": {
+    "config.json": {
+      "bytes": 1233,
+      "sha256": "9570c7f7318946d60d36db63ec7e7eac60db13176e3a62f54d45f93790838836"
+    },
+    "model.safetensors": {
+      "bytes": 298758696,
+      "sha256": "c61b00328e5bb68bb18921baa0d4b0e83e76a57975e9cbdd9791850e25457089"
+    },
+    "README.md": {
+      "bytes": 5012,
+      "sha256": "c72335649e10a6efdec5904814c430e6e9d646b02ede6ba356097ef0229b53b1"
+    },
+    "special_tokens_map.json": {
+      "bytes": 969,
+      "sha256": "b2e1eb3be501860648066506fbb9b207b84d378b72f0177f72ff2deeadf1ff71"
+    },
+    "tokenizer.json": {
+      "bytes": 1087185,
+      "sha256": "ef9bebca9c6529bdefa19909059e07dfdfd7c2f8afeefbf4d230a784a3847d64"
+    },
+    "tokenizer_config.json": {
+      "bytes": 6946,
+      "sha256": "0a89e5ad9d547926c7f0170920cfb1ddae0b3b40f0784a5af5288d89a31d8252"
+    },
+    "vocab.txt": {
+      "bytes": 289725,
+      "sha256": "7bc1893aa4a63f4ca0001dcb8cd7eb9bb11b731875329bd457d447028dbd79d1"
+    }
+  },
+  "adapter": {
+    "file": "epoch-31.safetensors",
+    "bytes": 11064988,
+    "sha256": "8320278bb95abb65a1366ac4ae81477342eba1344da94afef7790b0c5bd7b951"
+  },
+  "base_weights_included": false,
+  "source_corpora_included": false,
+  "usage_scope": "course_noncommercial_research_permission_recorded",
+  "commercial_and_public_redistribution_permission_confirmed": false
+}

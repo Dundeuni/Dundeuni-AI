@@ -1,0 +1,11 @@
+{
+  "__init__.py": "3c032ca809b9133c0b528e69f2a59d254fd3d9660f1d837544906c872ebc2c7a",
+  "combined_partial.py": "baf888ec045b4a48f17ca6698217b3a90c9bf85687e08154e46d328e47b9c40e",
+  "context_partial.py": "e6d420024a785a19656d47031c79c1dcbbc80a0240ce0092e6de309286daed1e",
+  "detectors.py": "686cfa8474322a0f57d403408cc8d09a28cdf5427b90efc5ecb0b59d821283b6",
+  "embedding_partial.py": "e5ba4d3af185165c15d4d94879cdf555b1cf14dec1094178bbf16b4cec269252",
+  "fused_detector.py": "e6e5e133180649fb7158404b906bb3b789a5090202d3b87009238528a9f59392",
+  "learned_generation.py": "b345b919b8df898efdf572b95425d36d35f0e275a1eef2f71b6eddd346ccb0e1",
+  "maskclip_detector.py": "2eebafe380c5c3e28bf7b04a2efff83fe81ee4750f3411452d88034c60db247a",
+  "models.json": "cc6b9b7526103a3a6d5d74e4bf3bacd55940ca50213cb17292ad3f1cf07984b0"
+}
