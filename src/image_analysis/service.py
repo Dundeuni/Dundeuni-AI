@@ -126,6 +126,7 @@ class AnalysisService:
         kind: ModelKind,
         image: NormalizedImage,
         deadline: datetime,
+        request_id: str = "",
     ) -> ModelResult:
         remaining = (deadline - self.clock()).total_seconds()
         remaining -= self.settings.response_reserve_seconds
@@ -144,6 +145,7 @@ class AnalysisService:
         code = "MODEL_EXECUTION_FAILED"
         raw: GenerationOutput | ManipulationOutput | None = None
         started = time.monotonic()
+        failure_type = ""
         try:
             # wait_for waits for cancellation cleanup. No thread executor with
             # continuing hidden work is used. The slot remains owned throughout.
@@ -184,18 +186,30 @@ class AnalysisService:
             code = "MODEL_OUT_OF_MEMORY"
         except ModelFailure as exc:
             code = exc.code
-        except Exception:
+        except Exception as exc:
+            failure_type = type(exc).__name__
             code = "MODEL_EXECUTION_FAILED"
         finally:
             if isinstance(raw, ManipulationOutput):
                 for output_image in (raw.map, raw.conf):
                     if isinstance(output_image, Image.Image):
                         output_image.close()
+        logger = logging.getLogger(__name__)
+        logger.warning(
+            "Inference failed request=%s model=%s code=%s type=%s elapsed_ms=%d",
+            request_id, adapter.model_name, code, failure_type,
+            (time.monotonic() - started) * 1000,
+        )
         try:
             recovered = await adapter.recover()
             self.runtime_safe = self.runtime_safe and recovered
-        except Exception:
+        except Exception as exc:
             self.runtime_safe = False
+            logger.error("Recovery exception type=%s", type(exc).__name__)
+        logger.warning(
+            "Recovery request=%s model=%s runtime_safe=%s",
+            request_id, adapter.model_name, self.runtime_safe,
+        )
         return self.failed(kind, code)
 
     async def analyze(
@@ -210,12 +224,14 @@ class AnalysisService:
         if self.cascade and len(selected) > 1:
             # Run both primary checks before either optional second opinion.
             # Both finish cleanup before admission releases this request.
-            pending = [self.run_model(kind, image, deadline) for kind in selected]
+            pending = [
+                self.run_model(kind, image, deadline, request_id) for kind in selected
+            ]
             outputs = await asyncio.gather(*pending)
             results = dict(zip(selected, outputs))
         else:
             for kind in selected:
-                results[kind] = await self.run_model(kind, image, deadline)
+                results[kind] = await self.run_model(kind, image, deadline, request_id)
         failures = sum(r.status == "FAILED" for r in results.values())
         status: Literal["COMPLETED", "PARTIAL_FAILED", "FAILED"] = "COMPLETED"
         if failures:
