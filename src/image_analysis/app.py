@@ -296,7 +296,8 @@ def create_app(
             "mode": config.mode,
             "contractVersion": "1.0",
             "selectedModels": list(configured_adapters),
-            "ready": all(adapter.ready for adapter in configured_adapters.values())
+            "ready": service.runtime_safe
+            and all(adapter.ready for adapter in configured_adapters.values())
             and (not service.resident or service.resident.available("CuRe")),
             **(
                 {

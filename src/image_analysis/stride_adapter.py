@@ -1,5 +1,7 @@
 """STRIDE weighted head over the six FUSED TGIF forensic stages."""
 
+import asyncio
+import logging
 from pathlib import Path
 
 import torch
@@ -50,6 +52,26 @@ class StrideAdapter(CudaMapAdapter):
 
     def release_cache(self) -> None:
         torch.cuda.empty_cache()
+
+    async def recover(self) -> bool:
+        # CudaMapAdapter.infer drains the prediction thread on cancellation.
+        # Never reuse a CUDA context that cannot synchronize or run a fresh pass.
+        self.ready = False
+        try:
+            await asyncio.to_thread(torch.cuda.synchronize)
+            self.release_cache()
+            with Image.new("RGB", (512, 512)) as sample:
+                result = await self.infer(sample)
+                result.map.close()
+            await asyncio.to_thread(torch.cuda.synchronize)
+            self.release_cache()
+        except Exception as exc:
+            logging.getLogger(__name__).error(
+                "STRIDE recovery failed type=%s", type(exc).__name__
+            )
+            return False
+        self.ready = True
+        return True
 
     async def warmup(self) -> None:
         # STRIDE reads semantic features from FrozenBackbone. The TGIF file
