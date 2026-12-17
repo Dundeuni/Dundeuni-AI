@@ -2,3 +2,4 @@
 /docs/image-recheck-evaluation.json -text whitespace=cr-at-eol
 /recheck_runtime/*.py text eol=lf
 /recheck_runtime/*.json text eol=lf
+/docs/screen-qa-v3.json text eol=lf
