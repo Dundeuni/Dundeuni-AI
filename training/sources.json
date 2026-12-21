@@ -1,0 +1,94 @@
+{
+  "original_sha256": {
+    "forensics_lab/forensics/detectors.py": "bc1198cee0b8f41f5dc8e2ef24fed0f5233cdcc0692ae7fc19cfd79f4c177a53",
+    "forensics_lab/forensics/fused_detector.py": "522de91e503a6d94c0a1d3a4e1a57ed4e68a8e81df001b586ce937719ab16ae6",
+    "forensics_lab/forensics/imaging.py": "32ff91ae97be0cd3bfa36c18507700dab849a5d23fa7ae0e986a20b74f994376",
+    "forensics_lab/research/improvement_v1/prepare.py": "977d7dec9f6e3c7e6bfee3f0e269c610feac91db401103722c7be16276b41033",
+    "forensics_lab/research/improvement_v1/select_and_report.py": "23a44a22b8d5c43d6a14977133e29985afc277c46fe6bf25d03c626e93db478e",
+    "forensics_lab/research/improvement_v3_generation/extract.py": "1aab75a0d37c853f6afa8bbabb71fc9d46d9b10489f7630ea224162ee949eed6",
+    "forensics_lab/research/improvement_v3_generation/prepare.py": "0942503036a906f797eb850f740ed4c4a2a955bc21f5c4efa06a55e4ad34d564",
+    "forensics_lab/research/improvement_v3_generation/train.py": "1bcd948982d46efcc45eadea39274487aa9ab48f9b7ddd4032d66eda9c6005b3",
+    "forensics_lab/research/improvement_v40_larger_dev/prepare.py": "eab958efe39012485a0cf0884fbdafb5e50fe4119580e84f8af5943b05ed849f",
+    "forensics_lab/research/improvement_v45_targeted_data/prepare.py": "aa62bfe4816efdef2853ac4a890b5f1cb02c94d5504193f21f86b0b0dff0bc27",
+    "forensics_lab/research/improvement_v4_partial/extract.py": "427edd15780d79fab08bd17802124be6c28efc812b0b624a03e8b602077ac8e5",
+    "forensics_lab/research/improvement_v53_paired_linear/train.py": "08bd6a46e895d0a4eeeaabcb34a10698ea28a32de99b1923316a65f7427b7997",
+    "forensics_lab/research/improvement_v56_maskclip/combined.py": "1a92be78db4af752fac37b4c696155bf864f0c3aa6d857516d284d7c802f1282",
+    "forensics_lab/research/improvement_v56_maskclip/extract.py": "4fa5d1f798edb57064f9315e1834123f5619d52db7f03d59d30ac7171a727a5f",
+    "forensics_lab/research/improvement_v56_maskclip/smoke.py": "4edcb5f81a7b7cb5a0a7d088048fb088f2b91b29f1401449c375914ceccdc524",
+    "forensics_lab/research/improvement_v57_exposed_diagnostic/adapt.py": "b962e6f1732b92be22e4ed391a93b783912a27ae39aff21100e20e79851b697b",
+    "forensics_lab/research/improvement_v57_exposed_diagnostic/extract_maskclip.py": "757a975e31f4366d337bc4e68ea19fb5377dc537db1cac9c51667e25e77d5024",
+    "forensics_lab/research/improvement_v57_exposed_diagnostic/register_split.py": "782dd4f374a09d691f48a96f1b04e82bb41eefc7045bd540e291bc4c082c66a1",
+    "forensics_lab/research/improvement_v60_transfer_expansion/extract.py": "04250c60cd48d267dcdad826c7a93c85db01f35622bac5d339e3ef3b74699e41",
+    "forensics_lab/research/improvement_v61_residual_adapter/train.py": "3634429a0d96ff34cdebd40b70e5b9cf1c3c1612fced7823d7d18507615fe573",
+    "forensics_lab/research/improvement_v65_maskclip_embeddings/extract.py": "cf9bcc6f45b3e4ca64f60ec55fb931daa19bd7c400476fb0034ac517ac369e16",
+    "forensics_lab/research/improvement_v71_pair_refinement/prepare.py": "263f4a0562b8663f885377b9a5666bfb88312715643af366d108151adf335b75",
+    "forensics_lab/research/improvement_v71_pair_refinement/train.py": "3d9e3cd07e3ecf31116995479745b887ea12abfd8fab223128d674fe8e4bc312",
+    "forensics_lab/research/improvement_v74_spatial_features/extract.py": "4c5b536381f9e82a01d8cd54f26ded1dbd1a218ebc529f9011e19db0f0c13f3f",
+    "forensics_lab/research/improvement_v75_spatial_head/prepare_baseline.py": "ddb1fba75202ba21c04cab7b5ddcda738d23dacae39e4f86286e5e0dbed76772",
+    "forensics_lab/research/improvement_v75_spatial_head/train.py": "f1aaf15d39298a63f4fbf3a73362e398a2bd155977778227f3ac0fc1ce78b115",
+    "forensics_lab/research/improvement_v78_exposed_expansion/extract.py": "744612311e27a1100ad2989cf5e9d028c91e3491a24e9ddd1e4a6835921a2aa3",
+    "forensics_lab/research/improvement_v78_exposed_expansion/register.py": "786fed1589b57c13a2411f7f6bce539649a6eb1f4722de552f7876e7baf4d16f",
+    "forensics_lab/research/improvement_v80_context_residual/head_network.py": "a16ed38646d6f9bada1926bf3ab3f7e3d6f2f04434fee29a155991eb703853e9",
+    "forensics_lab/research/improvement_v80_context_residual/prepare.py": "1938aaea784a755312aa53de620b5614e35f3a93a37da98138f8947c76f4a766",
+    "forensics_lab/research/improvement_v80_context_residual/train.py": "c56b84bd73cb84bdb7750b20085c0922882830f40ea8a885a0679e4ab562cae5",
+    "forensics_lab/research/scalar_head_selection.py": "ba2c293cf27b52ae257f4e61b97a2ef7fa0a80faf7aad377e0751b6fb0fdc654",
+    "probe_cure/research/cure_probe_sd21/common.py": "78d9a35ba3f67aef9e8d52adfb77f1bc5b9df90e88e08083162aa69114c94c33",
+    "probe_cure/research/cure_probe_sd21/generator.py": "08303a7e7bb8238727d33f1d5c28461f0f6b04b490b6d1e88bb08e81283d3aae",
+    "probe_cure/research/cure_probe_sd21/prepare.py": "3a7c02545cabc25ff9b387e3608370d98cc0344ae2561b20a12bf43a1422684d",
+    "probe_cure/research/cure_probe_sd21_2048/common.py": "2f77ae8c078ff46e00a6f065346d66e04a338b239b6306b85b7bd2005fe13dea",
+    "probe_cure/research/cure_probe_sd21_2048/detector.py": "390a31be002354568c59cd8d5514f4d84a0bc293482a27f9cf77e8a405ae8351",
+    "probe_cure/research/cure_probe_sd21_2048/expand_data.py": "5c72216bdeadfe74e5d730c110acbab33511ae7e0c9e279ebed512b1351aebb5",
+    "probe_cure/research/cure_probe_sd21_2048/generator.py": "fa9b71988f5694359fa294aab8e38e3c478f1a8a4469527aa3aa7dc14442d205",
+    "probe_cure/research/cure_probe_sd21_2048/prepare.py": "466c8d83224d2880a66ccdfa7abe6a9e21d45eb8509f054e7302a12f16b5430a",
+    "stride/experiment.py": "d8631a1e57a52670a9e72df5117799ca5a9f998a02d232517bb1868d53db42af",
+    "stride/model.py": "c7bfb4b056751032ed5f9e268319690a8040f03068f6cacdbd22f78d2d17680f",
+    "stride/requirements-runpod.txt": "e3e1444ab5e41cdae094a97440738d3552da3164f079bec8fa243cd81f54675b",
+    "stride/stride_train.py": "30d7bc19621de547e70efdf449aeb201caa36f284a58c8e2d87e92ebf5d1f580"
+  },
+  "ax31": {
+    "base_model": "skt/A.X-Encoder-base",
+    "base_revision": "9708f9c404ace91efd25c06fac2d73413616f4ef",
+    "run_id": "course-sms-a-full-35epoch",
+    "selected_epoch": 31,
+    "resume_from_epoch": 30,
+    "optimizer_restored": true,
+    "batch_size": 16,
+    "learning_rate": 0.0002,
+    "training_rows": 31196,
+    "lora": {
+      "rank": 16,
+      "alpha": 32,
+      "scale": 2,
+      "encoder_layers": "last 6",
+      "targets": [
+        "attn.Wqkv",
+        "attn.Wo"
+      ],
+      "merged": false
+    },
+    "training_code_sha256": "95fa195f69d38cb8ee62e5018462033022bb0c4fe38c6e4669d519f628145aa3",
+    "source_included": false
+  },
+  "artifacts": {
+    "PROBE-CuRe": {
+      "file": "encoder_detector.pt",
+      "sha256": "3dec110cede129b6e66f583b35421ddc55f8a18d89081857ece7ee46dab7bc2b"
+    },
+    "STRIDE": {
+      "file": "training-weighted-mask.pt",
+      "sha256": "a3f991f22cf607a6f8008d38f6615cba3f0952edb6f32753d85c66416a76754c"
+    },
+    "C21": {
+      "file": "frozen_head.json",
+      "sha256": "c21f06af8b3bc5e0c699e4e7a4831a3b88944a8760a4f725b7d4a6dcacdec406"
+    },
+    "F203": {
+      "file": "frozen.json",
+      "sha256": "f203a8ba7fb3b64f35b941aa9479fcba2cf2a780af09c6870a9a8f535076d160"
+    },
+    "A.X": {
+      "file": "epoch-31.safetensors",
+      "sha256": "8320278bb95abb65a1366ac4ae81477342eba1344da94afef7790b0c5bd7b951"
+    }
+  }
+}

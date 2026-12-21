@@ -1,0 +1,73 @@
+{
+  "experiment": "CuRe+PROBE SD2.1 2048 generated / 8192 detector images",
+  "seed": 20261018,
+  "generator": {
+    "repo": "sd2-community/stable-diffusion-2-1-base",
+    "revision": "4e63672c03103b6c636b8fb4119ba982469b2955",
+    "mirror_not_official_current_release": true,
+    "resolution": 512,
+    "DDIM_steps": 35,
+    "cfg": 7.5,
+    "unet_attention_LoRA_rank": 128,
+    "unet_attention_LoRA_alpha": 128,
+    "K": 5,
+    "selected_zero_based_steps": [
+      5,
+      12,
+      19,
+      26,
+      33
+    ],
+    "effective_batch": 16,
+    "micro_batch": 1,
+    "optimizer": "AdamW",
+    "lr": 1e-05,
+    "wd": 1e-06,
+    "updates": 128,
+    "images": 2048,
+    "prompts": "first admissible unique-image COCO2014 train annotations in file order",
+    "loss": "CE target real + sum of mean-squared VGG19 relu1_2,relu2_2,relu3_4,relu4_4,relu5_4 differences",
+    "perceptual_lambda": 1,
+    "VGG_resize": 224,
+    "JPEG_forward": "official exact",
+    "JPEG_gradient": "identity straight-through + torch bicubic resize approximation",
+    "reference": "same prompt/noise, disabled LoRA",
+    "samples": "saved during each training microstep before optimizer update",
+    "attention_slicing": "auto",
+    "VAE_decoder_block_checkpointing": true,
+    "VAE_weights_trained": false,
+    "finite_zero_gradient_samples": "record and retain; no false failure on already-fooled/saturated critic",
+    "reused_images": 512,
+    "additional_images": 1536,
+    "resume_from": "20261018_cure_probe_sd21_512/generator_resume.pt",
+    "resume_completed": 512
+  },
+  "detector": {
+    "backbone": "CuRe PE-Core-L14-336",
+    "fixed": [
+      "mu",
+      "W 1024x128",
+      "head Linear128x2"
+    ],
+    "loss": "binary CE via 2 logits; no ratio loss",
+    "pretrain_proxy": "4096 local CF/OpenFake train originals; previous1024 retained",
+    "probe_pool": "2048 generated + matching2048 COCO real",
+    "mix_weights": {
+      "old": 0.5,
+      "probe": 0.5
+    },
+    "epochs": 1,
+    "updates": 512,
+    "effective_batch": 16,
+    "micro_batch": 1,
+    "optimizer": "AdamW foreach=False",
+    "lr": 1e-06,
+    "wd": 1e-06,
+    "clip_norm": 1,
+    "train_precision": "FP32",
+    "preprocess": "CuRe official deterministic preprocessing, original images only",
+    "epoch_or_hyperparameter_selection_using_evaluation": false,
+    "CPU_preprocessing": "stream each unique image once; no retained 8192-image tensor cache, same official values",
+    "trainable": "entire PE-Core encoder including existing QV LoRA"
+  }
+}
